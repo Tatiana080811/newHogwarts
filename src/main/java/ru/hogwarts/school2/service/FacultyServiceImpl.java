@@ -6,14 +6,14 @@ import ru.hogwarts.school2.repositories.FacultyRepository;
 
 import javax.transaction.Transactional;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Optional;
 
 @Service
-public class FacultyServicelmpl implements FacultyService {
+public class FacultyServiceImpl implements FacultyService {
 
     private final FacultyRepository facultyRepository;
 
-    public FacultyServicelmpl(FacultyRepository facultyRepository) {
+    public FacultyServiceImpl(FacultyRepository facultyRepository) {
         this.facultyRepository = facultyRepository;
     }
 
@@ -47,14 +47,18 @@ public class FacultyServicelmpl implements FacultyService {
         return true;
     }
 
+    @Override
     public List<Faculty> findByColor(String color) {
-        return facultyRepository.findAll().stream()
-                .filter(faculty -> faculty.getColor().equals(color))
-                .collect(Collectors.toList());
+        return facultyRepository.findByColor(color);
     }
 
     @Override
-    public List<Faculty> searchFaculties(String query) { // Здесь важно объявить @Override!
+    public List<Faculty> searchFaculties(String query) {
         return facultyRepository.findAllByNameContainingIgnoreCaseOrColorContainingIgnoreCase(query, query);
+    }
+
+    @Override
+    public List<Faculty> findAllFaculty() {
+        return facultyRepository.findAll();
     }
 }
