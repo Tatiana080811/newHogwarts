@@ -1,20 +1,35 @@
 package ru.hogwarts.school2.service;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.GetMapping;
 import ru.hogwarts.school2.model.Faculty;
 import ru.hogwarts.school2.repositories.FacultyRepository;
 
 import javax.transaction.Transactional;
+import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Optional;
 
 @Service
-public class FacultyServicelmpl implements FacultyService {
+public class FacultyServiceImpl implements FacultyService {
 
     private final FacultyRepository facultyRepository;
 
-    public FacultyServicelmpl(FacultyRepository facultyRepository) {
+    public FacultyServiceImpl(FacultyRepository facultyRepository) {
         this.facultyRepository = facultyRepository;
+    }
+
+    // Метод теперь обращается к repository напрямую
+    @GetMapping("/longest-name")
+    public ResponseEntity<String> getLongestFacultyName() {
+        List<Faculty> faculties = facultyRepository.findAll(); // Используем метод findAll() из репозитория
+
+        Optional<Faculty> longestFaculty = faculties.stream()
+                .max(Comparator.comparingInt(f -> f.getName().length()));
+
+        return longestFaculty.map(faculty -> ResponseEntity.ok(faculty.getName()))
+                .orElse(ResponseEntity.noContent().build());
     }
 
     @Override
@@ -47,14 +62,18 @@ public class FacultyServicelmpl implements FacultyService {
         return true;
     }
 
+    @Override
     public List<Faculty> findByColor(String color) {
-        return facultyRepository.findAll().stream()
-                .filter(faculty -> faculty.getColor().equals(color))
-                .collect(Collectors.toList());
+        return facultyRepository.findByColor(color);
     }
 
     @Override
-    public List<Faculty> searchFaculties(String query) { // Здесь важно объявить @Override!
+    public List<Faculty> searchFaculties(String query) {
         return facultyRepository.findAllByNameContainingIgnoreCaseOrColorContainingIgnoreCase(query, query);
+    }
+
+    @Override
+    public List<Faculty> findAllFaculty() {
+        return facultyRepository.findAll();
     }
 }

@@ -19,4 +19,7 @@ public interface FacultyService {
 
 
     List<Faculty> searchFaculties(String query);
+
+    List<Faculty> findAllFaculty();
+
 }
