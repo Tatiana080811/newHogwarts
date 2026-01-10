@@ -61,15 +61,5 @@ public class FacultyController {
     }
 
 
-    @GetMapping("/longest-name")
-    public ResponseEntity<String> getLongestFacultyName() {
-        List<Faculty> faculties = facultyService.findAllFaculty();
-
-        Optional<Faculty> longestFaculty = faculties.stream()
-                .max(Comparator.comparingInt(f -> f.getName().length()));
-
-        return longestFaculty.map(faculty -> ResponseEntity.ok(faculty.getName()))
-                .orElse(ResponseEntity.noContent().build());
-    }
 }
 

@@ -1,10 +1,13 @@
 package ru.hogwarts.school2.service;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.GetMapping;
 import ru.hogwarts.school2.model.Faculty;
 import ru.hogwarts.school2.repositories.FacultyRepository;
 
 import javax.transaction.Transactional;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,6 +18,18 @@ public class FacultyServiceImpl implements FacultyService {
 
     public FacultyServiceImpl(FacultyRepository facultyRepository) {
         this.facultyRepository = facultyRepository;
+    }
+
+    // Метод теперь обращается к repository напрямую
+    @GetMapping("/longest-name")
+    public ResponseEntity<String> getLongestFacultyName() {
+        List<Faculty> faculties = facultyRepository.findAll(); // Используем метод findAll() из репозитория
+
+        Optional<Faculty> longestFaculty = faculties.stream()
+                .max(Comparator.comparingInt(f -> f.getName().length()));
+
+        return longestFaculty.map(faculty -> ResponseEntity.ok(faculty.getName()))
+                .orElse(ResponseEntity.noContent().build());
     }
 
     @Override

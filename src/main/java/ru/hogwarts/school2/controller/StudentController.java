@@ -70,49 +70,6 @@ public class StudentController {
         return new ResponseEntity<>(studentRepository.findTop5LatestStudents(), HttpStatus.OK);
     }
 
-    @GetMapping("/names-start-with-A")
-    public ResponseEntity<List<String>> getStudentsNamesStartWithA() {
-        List<Student> students = studentRepository.findAll();
-
-        List<String> result = students.stream()
-                .filter(student -> student.getName().startsWith("A"))
-                .map(student -> student.getName().toUpperCase())
-                .sorted(Comparator.naturalOrder())
-                .collect(Collectors.toList());
-
-        return ResponseEntity.ok(result);
-    }
-
-    @GetMapping("/average-age")
-    public double getAverageAge() {
-        List<Student> allStudents = studentRepository.findAll();
-
-        if (allStudents.isEmpty()) {
-            return 0.0;
-        }
-        long totalAge = allStudents.stream()
-                .mapToLong(Student::getAge)
-                .sum();
-
-        double averageAge = (double) totalAge / allStudents.size();
-
-        return averageAge;
-    }
-
-    @GetMapping("/slow-sum")
-    public int slowSumEndpoint() {
-        return IntStream.rangeClosed(1, 1_000_000).sum();
-    }
-
-    @GetMapping("/parallel-sum")
-    public int parallelSumEndpoint() {
-        return IntStream.rangeClosed(1, 1_000_000).parallel().sum();
-    }
-
-    @GetMapping("/fast-sum")
-    public int fastSumEndpoint() {
-        return (1_000_000 * (1_000_000 + 1)) / 2;
-    }
 
 
     @Autowired
