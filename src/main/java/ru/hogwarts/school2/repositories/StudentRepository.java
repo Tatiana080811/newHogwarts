@@ -19,4 +19,7 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
 
     List<Student> findByAgeBetween(int minAge, int maxAge);
 
+    @Query(value = "SELECT s FROM Student s ORDER BY s.id DESC LIMIT 5")
+    List<Student> findTop5ByOrderByIdDesc();
+
 }

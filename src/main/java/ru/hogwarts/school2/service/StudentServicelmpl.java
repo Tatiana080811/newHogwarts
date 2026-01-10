@@ -38,11 +38,12 @@ public class StudentServicelmpl implements StudentService {
 
     @GetMapping("/names-start-with-A")
     public ResponseEntity<List<String>> getStudentsNamesStartWithA() {
+
         List<Student> students = studentRepository.findAll();
 
         List<String> result = students.stream()
-                .filter(student -> student.getName().startsWith("A"))
-                .map(student -> student.getName().toUpperCase())
+                .filter(student -> student.getFirstName().startsWith("A"))
+                .map(student -> student.getFirstName().toUpperCase())
                 .sorted(Comparator.naturalOrder())
                 .collect(Collectors.toList());
 
@@ -92,6 +93,28 @@ public class StudentServicelmpl implements StudentService {
         }
         studentRepository.deleteById(id);
         return true;
+    }
+
+    @Override
+    public long getTotalCount() {
+        return studentRepository.count();
+    }
+
+    @Override
+    public List<Student> getLastFiveStudents() {
+        return studentRepository.findTop5ByOrderByIdDesc();
+    }
+
+    @Override
+    public List<Student> getStudentsByAge(int minAge, int maxAge) {
+        return studentRepository.findAll().stream()
+                .filter(student -> student.getAge() >= minAge && student.getAge() <= maxAge)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<Student> getAllStudents() {
+        return studentRepository.findAll();
     }
 }
 
